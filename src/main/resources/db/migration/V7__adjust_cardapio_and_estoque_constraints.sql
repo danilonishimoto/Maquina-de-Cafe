@@ -1,0 +1,8 @@
+ALTER TABLE cardapio
+ALTER COLUMN preco TYPE NUMERIC(10, 2);
+
+ALTER TABLE estoque 
+ADD CONSTRAINT check_item
+	CHECK (item IN (
+		'AGUA', 'CAFE', 'LEITE', 'CHOCOLATE', 'ACUCAR', 'COPOS'
+	));

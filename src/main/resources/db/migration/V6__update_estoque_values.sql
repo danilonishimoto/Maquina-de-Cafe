@@ -1,0 +1,10 @@
+UPDATE estoque
+SET item = CASE id
+    WHEN 1 THEN 'AGUA'
+    WHEN 2 THEN 'CAFE'
+    WHEN 3 THEN 'LEITE'
+    WHEN 4 THEN 'CHOCOLATE'
+    WHEN 5 THEN 'ACUCAR'
+    WHEN 6 THEN 'COPOS'
+END
+WHERE id IN (1, 2, 3, 4, 5, 6);
