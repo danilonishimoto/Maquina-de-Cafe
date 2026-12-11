@@ -41,7 +41,15 @@ public class Estoque {
         quantidadeAtual -= quantidade;
     }
 
-    public void reabastecer() {
-        quantidadeAtual = capacidadeMaxima;
+    public void reabastecer(int quantidade) {
+        if (quantidade <= 0) {
+//          throw new BusinessException("A quantidade para reabastecimento deve ser maior que zero."); lançar exceção
+            System.out.println("A quantidade para reabastecimento deve ser maior que zero.");
+        }
+        if (this.quantidadeAtual + quantidade > this.capacidadeMaxima) {
+//          throw new CapacidadeExcedidaException("Reabastecimento ultrapassa a capacidade máxima do reservatório."); lançar exceção
+            System.out.println("Reabastecimento ultrapassa a capacidade máxima do reservatório.");
+        }
+        this.quantidadeAtual += quantidade;
     }
 }
