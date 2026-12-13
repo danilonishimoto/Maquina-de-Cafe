@@ -34,7 +34,7 @@ public class MaquinaStatus {
     @Column(name = "pedido_atual_id")
     private Long pedidoAtualId;
 
-    private Set<BigDecimal> valoresAceitos = Set.of(
+    private static final Set<BigDecimal> valoresAceitos = Set.of(
             new BigDecimal("0.50"), new BigDecimal("1.00"), new BigDecimal("2.00"),
             new BigDecimal("5.00"), new BigDecimal("10.00"), new BigDecimal("20.00")
     );
