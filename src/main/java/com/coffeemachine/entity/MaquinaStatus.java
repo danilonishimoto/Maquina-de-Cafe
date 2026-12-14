@@ -1,7 +1,9 @@
 package com.coffeemachine.entity;
 
 import com.coffeemachine.entity.enums.EstadoMaquina;
+import com.coffeemachine.exception.BusinessException;
 import com.coffeemachine.exception.ConflitoOperacaoException;
+import com.coffeemachine.exception.CreditoInsuficienteException;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,32 +44,32 @@ public class MaquinaStatus {
 
     private static final int LIMITE_PREPAROS_LIMPEZA = 30;
 
-    public boolean adicionarCredito(BigDecimal valor) {
-        if (valor == null || !valoresAceitos.contains(valor)) {
-            return false; // lançar exceção
+    public void adicionarCredito(BigDecimal valor) {
+        if (valor == null || valoresAceitos.stream().noneMatch(v -> v.compareTo(valor) == 0)) {
+            throw new BusinessException(
+                    "Valor de crédito inválido. Valores aceitos: 0.50, 1.00, 2.00, 5.00, 10.00 e 20.00."
+            );
         }
 
         BigDecimal limiteMaximo = new BigDecimal("50.00");
 
         if (creditoAtual.add(valor).compareTo(limiteMaximo) > 0) {
-            return false; // lançar exceção
+            throw new BusinessException("O crédito acumulado não pode ultrapassar R$ 50,00.");
         }
 
         creditoAtual = creditoAtual.add(valor);
-        return true;
     }
 
-    public boolean debitarCredito(BigDecimal valor) {
-        if (valor == null) {
-            return false; // lançar exceção
+    public void debitarCredito(BigDecimal valor) {
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("O valor para débito deve ser maior que zero.");
         }
 
-        if (creditoAtual.subtract(valor).compareTo(BigDecimal.ZERO) < 0) {
-            return false; // lançar exceção
+        if (creditoAtual == null || creditoAtual.subtract(valor).compareTo(BigDecimal.ZERO) < 0) {
+            throw new CreditoInsuficienteException("Crédito insuficiente para realizar o pedido.");
         }
 
         creditoAtual = creditoAtual.subtract(valor);
-        return true;
     }
 
     public void zerarCredito() {

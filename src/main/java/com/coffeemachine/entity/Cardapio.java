@@ -1,5 +1,6 @@
 package com.coffeemachine.entity;
 
+import com.coffeemachine.exception.BusinessException;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -40,11 +41,10 @@ public class Cardapio {
     @Column(name = "preco")
     private BigDecimal preco;
 
-    public boolean atualizaPreco(BigDecimal novoPreco) {
-        if (novoPreco != null && novoPreco.compareTo(BigDecimal.ZERO) > 0) {
-            setPreco(novoPreco);
-            return true;
+    public void atualizaPreco(BigDecimal novoPreco) {
+        if (novoPreco == null || novoPreco.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("O novo preço deve ser maior que zero.");
         }
-        return false;
+        setPreco(novoPreco);
     }
 }
