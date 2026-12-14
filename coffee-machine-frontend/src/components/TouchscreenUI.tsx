@@ -10,9 +10,17 @@ import type {
   EstadoMaquina,
   PedidoResponse,
   StatusMaquinaResponse,
+  TrocoResponse,
 } from '../types/api';
 
-type ScreenStep = 'credit' | 'select' | 'customize' | 'preparing' | 'confirmed' | 'cancelled';
+type ScreenStep =
+  | 'credit'
+  | 'change_returned'
+  | 'select'
+  | 'customize'
+  | 'preparing'
+  | 'confirmed'
+  | 'cancelled';
 
 interface TouchscreenUIProps {
   onExit: () => void;
@@ -58,6 +66,8 @@ export function TouchscreenUI({ onExit, onOrderCreated }: TouchscreenUIProps) {
 
   const [creditInput, setCreditInput] = useState('5.00');
   const [isAddingCredit, setIsAddingCredit] = useState(false);
+  const [isRefunding, setIsRefunding] = useState(false);
+  const [refundResult, setRefundResult] = useState<TrocoResponse | null>(null);
   const [creditFeedback, setCreditFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -178,6 +188,29 @@ export function TouchscreenUI({ onExit, onOrderCreated }: TouchscreenUIProps) {
     }
   };
 
+  const handleRefundChange = async () => {
+    if (isRefunding || isAddingCredit || (maquinaStatus?.creditoAtual ?? 0) <= 0) return;
+
+    setCreditFeedback(null);
+    setIsRefunding(true);
+    try {
+      const res = await maquinaService.devolverTroco();
+      setMaquinaStatus((prev) => (prev ? { ...prev, creditoAtual: res.credito } : prev));
+      setRefundResult(res);
+      setStep('change_returned');
+    } catch (err) {
+      setCreditFeedback({
+        type: 'error',
+        text:
+          err instanceof ApiError
+            ? err.message
+            : 'Não foi possível devolver o troco.',
+      });
+    } finally {
+      setIsRefunding(false);
+    }
+  };
+
   const handleContinueToCatalog = () => {
     setCreditFeedback(null);
     setActionError(null);
@@ -246,6 +279,7 @@ export function TouchscreenUI({ onExit, onOrderCreated }: TouchscreenUIProps) {
   const handleReset = () => {
     setActionError(null);
     setCreditFeedback(null);
+    setRefundResult(null);
     setSelectedBeverage(null);
     setActivePedido(null);
     setSugarPortions(1);
@@ -333,9 +367,34 @@ export function TouchscreenUI({ onExit, onOrderCreated }: TouchscreenUIProps) {
                   : 'Insira o valor desejado'}
               </span>
             </div>
-            <div className="ts-balance-box">
-              <span className="ts-balance-label">Saldo</span>
-              <strong className="ts-balance-value">{formatPrice(currentBalance)}</strong>
+            <div className="ts-balance-actions">
+              <div className="ts-balance-box">
+                <span className="ts-balance-label">Saldo</span>
+                <strong className="ts-balance-value">{formatPrice(currentBalance)}</strong>
+              </div>
+              <button
+                type="button"
+                className="ts-refund-btn"
+                disabled={currentBalance <= 0 || isRefunding || isAddingCredit}
+                onClick={handleRefundChange}
+                title="Devolver todo o crédito disponível"
+              >
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 7H10.5a3 3 0 1 1 0 6H7" />
+                  <path d="M5.5 4.5 3 7l2.5 2.5" />
+                </svg>
+                {isRefunding ? 'Devolvendo...' : 'Devolver troco'}
+              </button>
             </div>
           </div>
 
@@ -385,14 +444,41 @@ export function TouchscreenUI({ onExit, onOrderCreated }: TouchscreenUIProps) {
             </div>
           )}
 
-          <button
-            type="button"
-            className="ts-btn-primary ts-continue-btn"
-            disabled={!canContinueToCatalog}
-            onClick={handleContinueToCatalog}
-          >
-            Continuar para bebidas
-          </button>
+            <button
+              type="button"
+              className="ts-btn-primary ts-continue-btn"
+              disabled={!canContinueToCatalog || isRefunding}
+              onClick={handleContinueToCatalog}
+            >
+              Continuar para bebidas
+            </button>
+          </div>
+        )}
+
+      {!isLoading && !loadError && step === 'change_returned' && refundResult && (
+        <div key="change_returned" className="ts-body">
+          <div className="ts-confirmed-box">
+            <div className="ts-check-badge" aria-hidden="true">
+              ✓
+            </div>
+            <p className="ts-confirmed-title">Troco devolvido!</p>
+            <p className="ts-refund-amount">{formatPrice(refundResult.valorDevolvido)}</p>
+            <p className="ts-confirmed-detail">Retire seu dinheiro.</p>
+          </div>
+
+          <div className="ts-actions">
+            <button
+              type="button"
+              className="ts-btn-primary"
+              onClick={() => {
+                setRefundResult(null);
+                setCreditFeedback(null);
+                setStep('credit');
+              }}
+            >
+              Continuar
+            </button>
+          </div>
         </div>
       )}
 

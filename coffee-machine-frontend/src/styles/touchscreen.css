@@ -675,6 +675,13 @@
   color: var(--ts-ink-muted);
 }
 
+.ts-balance-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .ts-balance-box {
   display: flex;
   flex-direction: column;
@@ -683,6 +690,39 @@
   border-radius: 6px;
   background: var(--ts-surface-muted);
   border: 1px solid var(--ts-border);
+}
+
+.ts-refund-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border: 1px solid var(--ts-border-strong);
+  border-radius: 6px;
+  background: var(--ts-surface);
+  color: var(--ts-ink);
+  font-size: 7.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ts-refund-btn:hover:not(:disabled) {
+  background: var(--ts-surface-muted);
+  border-color: var(--ts-ink);
+}
+
+.ts-refund-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ts-refund-amount {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ts-ink);
 }
 
 .ts-balance-label {
