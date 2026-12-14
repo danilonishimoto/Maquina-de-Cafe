@@ -146,3 +146,58 @@ set +a
 
 mvn test jacoco:report
 ```
+
+---
+
+## Front-end (`coffee-machine-frontend`)
+
+Interface web desenvolvida em React + TypeScript + Vite + Three.js (`@react-three/fiber`).
+
+### Requisitos
+
+- Node.js e npm
+- Backend da API em execução em `http://localhost:8080`
+
+### Configuração
+
+1. Acesse a pasta do front-end e instale as dependências:
+
+```bash
+cd coffee-machine-frontend
+npm install
+```
+
+2. Crie o arquivo de variáveis de ambiente local a partir do exemplo:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Ajuste a variável `VITE_API_BASE_URL` no `.env.local`:
+   - Para desenvolvimento local usando o proxy do Vite (recomendado quando o backend não possui CORS liberado para a porta do Vite), utilize `/api` (o Vite redireciona `/api` para `http://localhost:8080`).
+   - Caso o CORS esteja habilitado ou o backend rode em outro endereço, informe a URL completa (ex.: `http://localhost:8080`).
+
+### Como Executar Localmente
+
+Com o backend já em execução, inicie o servidor de desenvolvimento na pasta `coffee-machine-frontend`:
+
+```bash
+npm run dev
+```
+
+A aplicação ficará disponível no endereço exibido pelo Vite no terminal (por padrão, `http://localhost:5173`).
+
+### Build e Pré-visualização de Produção
+
+Para gerar o build de produção:
+
+```bash
+npm run build
+```
+
+Para pré-visualizar localmente o build gerado:
+
+```bash
+npm run preview
+```
+
