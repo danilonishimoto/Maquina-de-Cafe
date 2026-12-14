@@ -1,6 +1,7 @@
 package com.coffeemachine.entity;
 
 import com.coffeemachine.entity.enums.EstadoMaquina;
+import com.coffeemachine.exception.ConflitoOperacaoException;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -86,9 +87,7 @@ public class MaquinaStatus {
 
     public void realizarLimpeza() {
         if (this.estado != EstadoMaquina.MANUTENCAO) {
-            //throw new ConflitoOperacaoException("A limpeza só pode ser registrada com a máquina em MANUTENCAO.");
-            // lançar exceção
-            System.out.println("Erro ao realizar limpeza");
+            throw new ConflitoOperacaoException("A limpeza só pode ser registrada com a máquina em MANUTENCAO.");
         }
         this.preparosDesdeUltimaLimpeza = 0;
     }
