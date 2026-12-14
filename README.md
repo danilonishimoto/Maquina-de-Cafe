@@ -1,6 +1,6 @@
 # Coffee Machine Backend
 
-Estrutura inicial do backend em Java 21 + Spring Boot 3.x + Maven + PostgreSQL + Flyway.
+Estrutura inicial do backend em Java 21 + Spring Boot 3.5.6 + Maven + PostgreSQL + Flyway.
 
 ## Requisitos
 
@@ -11,22 +11,92 @@ Estrutura inicial do backend em Java 21 + Spring Boot 3.x + Maven + PostgreSQL +
 ## Estrutura de Pacotes
 
 ```text
-src/
-├── main/
-│   ├── java/com/coffeemachine/
-│   │   ├── CoffeeMachineApplication.java
-│   │   ├── config/
-│   │   ├── controller/
-│   │   ├── dto/
-│   │   ├── entity/
-│   │   ├── repository/
-│   │   └── service/
-│   └── resources/
-│       ├── application.properties
-│       └── db/migration/
-└── test/
-    └── java/com/coffeemachine/
-        └── CoffeeMachineApplicationTests.java
+src/main/java/com/coffeemachine/
+├── CoffeeMachineApplication.java
+├── config/
+│   ├── OpenApiConfig.java
+│   └── OperatorAuthInterceptor.java
+├── controller/
+│   ├── ClienteController.java
+│   ├── OperadorController.java
+│   └── GlobalExceptionHandler.java
+├── dto/
+│   ├── request/
+│   │   ├── AtualizarPrecoRequest.java
+│   │   ├── CreditoRequest.java
+│   │   ├── LoginRequest.java
+│   │   ├── ManutencaoRequest.java
+│   │   ├── PedidoRequest.java
+│   │   └── ReabastecerRequest.java
+│   └── response/
+│       ├── CardapioResponse.java
+│       ├── CreditoResponse.java
+│       ├── ErroResponse.java
+│       ├── EstoqueItemResponse.java
+│       ├── EstoqueResponse.java
+│       ├── LoginResponse.java
+│       ├── PedidoResponse.java
+│       ├── RelatorioBebidaItemResponse.java
+│       ├── RelatorioResponse.java
+│       ├── StatusMaquinaResponse.java
+│       └── TrocoResponse.java
+├── entity/
+│   ├── enums/
+│   │   ├── EstadoMaquina.java
+│   │   ├── ItemEstoque.java
+│   │   └── StatusPedido.java
+│   ├── Cardapio.java
+│   ├── Estoque.java
+│   ├── MaquinaStatus.java
+│   └── Pedido.java
+├── exception/
+│   ├── BusinessException.java
+│   ├── CapacidadeExcedidaException.java
+│   ├── ConflitoOperacaoException.java
+│   ├── CreditoInsuficienteException.java
+│   ├── MaquinaIndisponivelException.java
+│   ├── NaoAutorizadoException.java
+│   └── RecursoNaoEncontradoException.java
+├── repository/
+│   ├── CardapioRepository.java
+│   ├── EstoqueRepository.java
+│   ├── MaquinaStatusRepository.java
+│   └── PedidoRepository.java
+└── service/
+    ├── AuthService.java
+    ├── CardapioService.java
+    ├── EstoqueService.java
+    ├── MaquinaService.java
+    ├── PedidoService.java
+    └── RelatorioService.java
+
+src/main/resources/
+├── application.properties
+├── application-prod.properties
+└── db/
+    └── migration/
+        ├── V1__create_test_table.sql
+        ├── V2__create_initial_tables.sql
+        ├── V3__populate_initial_tables.sql
+        ├── V4__populate_initial_tables.sql
+        ├── V5__create_maquina_status_and_pedido_tables.sql
+        ├── V6__update_estoque_values.sql
+        ├── V7__adjust_cardapio_and_estoque_constraints.sql
+        ├── V8__remove_migration_test_table.sql
+        └── V9__change_entity_ids_to_bigint.sql
+
+src/test/java/com/coffeemachine/
+├── CoffeeMachineApplicationTests.java
+├── DatabaseConnectionTest.java
+├── controller/
+│   ├── ClienteControllerIT.java
+│   └── OperadorControllerIT.java
+└── service/
+    ├── CardapioServiceTest.java
+    ├── EstoqueServiceTest.java
+    ├── MaquinaServiceTest.java
+    ├── PedidoServiceTest.java
+    └── RelatorioServiceTest.java
 ```
 
 ## Configuração do Banco de Dados
@@ -53,7 +123,7 @@ Carregue as variáveis de ambiente e execute a aplicação via Maven:
 
 ```bash
 set -a
-source .env
+source .env.prod
 set +a
 
 mvn spring-boot:run
@@ -71,8 +141,8 @@ Para executar os testes (requer as variáveis `DB_URL`, `DB_USERNAME` e `DB_PASS
 
 ```bash
 set -a
-source .env
+source .env.prod
 set +a
 
-mvn test
+mvn test jacoco:report
 ```
