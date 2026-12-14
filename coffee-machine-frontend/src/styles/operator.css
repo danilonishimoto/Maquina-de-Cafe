@@ -502,3 +502,37 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Card: Preços do cardápio */
+.op-price-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.op-price-edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.op-price-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.op-price-confirm-text {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #78350f;
+  line-height: 1.35;
+}

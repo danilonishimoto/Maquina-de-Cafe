@@ -80,6 +80,10 @@ export interface ManutencaoRequest {
   ativo: boolean;
 }
 
+export interface AtualizarPrecoRequest {
+  novoPreco: number;
+}
+
 export interface RelatorioBebidaItemResponse {
   cardapioId: number;
   bebida: string;

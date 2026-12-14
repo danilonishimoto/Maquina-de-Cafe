@@ -1,5 +1,7 @@
 import { apiRequest } from './api';
 import type {
+  AtualizarPrecoRequest,
+  CardapioResponse,
   EstoqueItemResponse,
   EstoqueResponse,
   LoginRequest,
@@ -28,6 +30,18 @@ export const operadorService = {
   reabastecer(token: string, request: ReabastecerRequest): Promise<EstoqueItemResponse> {
     return apiRequest<EstoqueItemResponse>('/operador/estoque/reabastecer', {
       method: 'POST',
+      token,
+      body: JSON.stringify(request),
+    });
+  },
+
+  atualizarPreco(
+    token: string,
+    id: number,
+    request: AtualizarPrecoRequest
+  ): Promise<CardapioResponse> {
+    return apiRequest<CardapioResponse>(`/operador/produtos/${id}/preco`, {
+      method: 'PUT',
       token,
       body: JSON.stringify(request),
     });

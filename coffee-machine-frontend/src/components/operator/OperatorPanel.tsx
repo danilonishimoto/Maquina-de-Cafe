@@ -1,11 +1,18 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../../services/api';
+import { cardapioService } from '../../services/cardapioService';
 import { maquinaService } from '../../services/maquinaService';
 import { operadorService } from '../../services/operadorService';
-import type { EstoqueResponse, RelatorioResponse, StatusMaquinaResponse } from '../../types/api';
+import type {
+  CardapioResponse,
+  EstoqueResponse,
+  RelatorioResponse,
+  StatusMaquinaResponse,
+} from '../../types/api';
 import { RecentOrdersCard } from './RecentOrdersCard';
 import { IngredientsCard } from './IngredientsCard';
 import { BalanceCard } from './BalanceCard';
+import { MenuPricingCard } from './MenuPricingCard';
 import { OperatorActionsCard } from './OperatorActionsCard';
 
 const TOKEN_STORAGE_KEY = 'coffee_machine_operator_token';
@@ -39,17 +46,20 @@ export function OperatorPanel({ isOpen, onClose }: OperatorPanelProps) {
   const [status, setStatus] = useState<StatusMaquinaResponse | null>(null);
   const [estoque, setEstoque] = useState<EstoqueResponse | null>(null);
   const [relatorio, setRelatorio] = useState<RelatorioResponse | null>(null);
+  const [produtos, setProdutos] = useState<CardapioResponse[]>([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [estoqueError, setEstoqueError] = useState<string | null>(null);
   const [relatorioError, setRelatorioError] = useState<string | null>(null);
+  const [produtosError, setProdutosError] = useState<string | null>(null);
 
   const handleLogout = useCallback(() => {
     window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
     setEstoque(null);
     setRelatorio(null);
+    setProdutos([]);
   }, []);
 
   const refreshAll = useCallback(async () => {
@@ -59,11 +69,12 @@ export function OperatorPanel({ isOpen, onClose }: OperatorPanelProps) {
     setStatusError(null);
     setEstoqueError(null);
     setRelatorioError(null);
+    setProdutosError(null);
 
     const now = new Date();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    const [statusRes, estoqueRes, relatorioRes] = await Promise.allSettled([
+    const [statusRes, estoqueRes, relatorioRes, produtosRes] = await Promise.allSettled([
       maquinaService.consultarStatus(),
       operadorService.consultarEstoque(token),
       operadorService.gerarRelatorio(
@@ -71,6 +82,7 @@ export function OperatorPanel({ isOpen, onClose }: OperatorPanelProps) {
         toIsoLocalDateTime(thirtyDaysAgo),
         toIsoLocalDateTime(now)
       ),
+      cardapioService.listarProdutos(),
     ]);
 
     if (statusRes.status === 'fulfilled') {
@@ -107,6 +119,13 @@ export function OperatorPanel({ isOpen, onClose }: OperatorPanelProps) {
     } else {
       const err = relatorioRes.reason;
       setRelatorioError(err instanceof ApiError ? err.message : 'Erro ao consultar relatório.');
+    }
+
+    if (produtosRes.status === 'fulfilled') {
+      setProdutos(produtosRes.value);
+    } else {
+      const err = produtosRes.reason;
+      setProdutosError(err instanceof ApiError ? err.message : 'Erro ao consultar cardápio.');
     }
 
     setIsLoading(false);
@@ -245,6 +264,21 @@ export function OperatorPanel({ isOpen, onClose }: OperatorPanelProps) {
               onBalanceUpdated={(newBalance) =>
                 setStatus((prev) => (prev ? { ...prev, creditoAtual: newBalance } : prev))
               }
+            />
+            <MenuPricingCard
+              token={token}
+              produtos={produtos}
+              isLoading={isLoading}
+              error={produtosError}
+              onPriceUpdated={(updated) =>
+                setProdutos((prev) =>
+                  prev.map((item) => (item.id === updated.id ? updated : item))
+                )
+              }
+              onUnauthorized={() => {
+                handleLogout();
+                setLoginError('Sessão expirada. Faça login novamente.');
+              }}
             />
             <OperatorActionsCard
               token={token}
